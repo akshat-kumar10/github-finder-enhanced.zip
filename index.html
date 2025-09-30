@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub User Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Logo and Theme Toggle -->
+        <header class="header">
+            <div class="header__top">
+                <div class="header__logo">
+                    <svg class="github-logo" width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    <span class="header__logo-text">GitHub Finder</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-toggle__icon theme-toggle__icon--light">☀️</span>
+                    <span class="theme-toggle__icon theme-toggle__icon--dark hidden">🌙</span>
+                </button>
+            </div>
+            <h1 class="header__title">GitHub User Finder</h1>
+            <p class="header__subtitle">Search for GitHub users and explore their repositories</p>
+        </header>
+
+        <!-- Search Form -->
+        <section class="search-section">
+            <form class="search-form" id="searchForm">
+                <div class="search-form__group">
+                    <label for="usernameInput" class="form-label">GitHub Username</label>
+                    <div class="search-form__input-group">
+                        <input 
+                            type="text" 
+                            id="usernameInput" 
+                            class="form-control search-form__input"
+                            placeholder="Enter GitHub username (e.g., octocat)"
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" class="btn btn--primary search-form__button" id="searchButton">
+                            <span class="search-button-text">Search</span>
+                            <!-- Spinner and 'Searching...' message removed -->
+                        </button>
+                        <button type="button" class="btn btn--secondary search-form__clear hidden" id="clearButton">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Search History -->
+            <div class="search-history hidden" id="searchHistory">
+                <h4 class="search-history__title">Recent Searches</h4>
+                <div class="search-history__list" id="searchHistoryList"></div>
+            </div>
+        </section>
+
+        <!-- Error Message with Recommendations -->
+        <section class="error-section hidden" id="errorSection">
+            <div class="error-message">
+                <div class="error-message__icon">⚠️</div>
+                <div class="error-message__content">
+                    <h3 class="error-message__title" id="errorTitle">Error</h3>
+                    <p class="error-message__text" id="errorText"></p>
+                </div>
+            </div>
+            
+            <!-- Recommendations Section -->
+            <div class="recommendations hidden" id="recommendationsSection">
+                <h4 class="recommendations__title">Did you mean one of these users?</h4>
+                <div class="recommendations__grid" id="recommendationsList"></div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section class="loading-section hidden" id="loadingSection">
+            <div class="loading-card">
+                <div class="loading-spinner-large"></div>
+                <p>Fetching user data...</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section hidden" id="resultsSection">
+            <!-- User Profile -->
+            <div class="user-profile" id="userProfile">
+                <div class="card user-profile__card">
+                    <div class="card__body">
+                        <div class="user-profile__header">
+                            <img class="user-profile__avatar" id="userAvatar" alt="User avatar">
+                            <div class="user-profile__basic">
+                                <h2 class="user-profile__username" id="userName"></h2>
+                                <p class="user-profile__login" id="userLogin"></p>
+                                <p class="user-profile__bio" id="userBio"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="user-profile__stats">
+                            <div class="stat">
+                                <span class="stat__number" id="followersCount">0</span>
+                                <span class="stat__label">Followers</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat__number" id="followingCount">0</span>
+                                <span class="stat__label">Following</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat__number" id="reposCount">0</span>
+                                <span class="stat__label">Repositories</span>
+                            </div>
+                        </div>
+
+                        <div class="user-profile__details">
+                            <div class="detail-item" id="locationDetail">
+                                <span class="detail-item__icon">📍</span>
+                                <span class="detail-item__text" id="userLocation"></span>
+                            </div>
+                            <div class="detail-item" id="companyDetail">
+                                <span class="detail-item__icon">🏢</span>
+                                <span class="detail-item__text" id="userCompany"></span>
+                            </div>
+                            <div class="detail-item" id="blogDetail">
+                                <span class="detail-item__icon">🔗</span>
+                                <a class="detail-item__link" id="userBlog" target="_blank"></a>
+                            </div>
+                            <div class="detail-item" id="joinedDetail">
+                                <span class="detail-item__icon">📅</span>
+                                <span class="detail-item__text">Joined <span id="userJoined"></span></span>
+                            </div>
+                        </div>
+
+                        <div class="user-profile__actions">
+                            <a class="btn btn--outline" id="profileLink" target="_blank">
+                                View on GitHub
+                            </a>
+                            <button class="btn btn--secondary" id="shareButton">
+                                Share Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repositories Section -->
+            <div class="repositories-section" id="repositoriesSection">
+                <div class="repositories-header">
+                    <h3 class="repositories-title">Repositories</h3>
+                    <div class="repositories-controls">
+                        <select class="form-control repositories-sort" id="sortSelect">
+                            <option value="updated">🔄 Recently Updated</option>
+                            <option value="stars">⭐ Most Stars</option>
+                            <option value="forks">🍴 Most Forks</option>
+                            <option value="created">🆕 Recently Created</option>
+                            <option value="name">🔤 Alphabetical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="repositories-list" id="repositoriesList">
+                    <!-- Repository cards will be inserted here -->
+                </div>
+
+                <div class="no-repositories hidden" id="noRepositories">
+                    <div class="no-repositories__content">
+                        <div class="no-repositories__icon">📁</div>
+                        <h4 class="no-repositories__title">No Repositories Found</h4>
+                        <p class="no-repositories__text">This user doesn't have any public repositories.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
